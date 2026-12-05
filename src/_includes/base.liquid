@@ -3,10 +3,14 @@
 <head>
     <!-- Hello curious individual! My website is made with 11ty, Liquid, and Sass and you can find the source at https://sh.robog.net/src -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
     <title>{{ title }}</title>
     <meta name="description" content="{% if description %}{{ page.rawInput | excerpt }}{% else %}Sam Knight's digital portfolio. Art, blog, apps, and more.{% endif %}">
     <style>
+        /* Page zoom is off site-wide; iOS ignores user-scalable=no but honors this */
+        html {
+            touch-action: pan-x pan-y;
+        }
         * {
             /* Used to define primary color in liquid templates */
             --color-primary: {% if primaryColor %}{{ primaryColor }}{% else %}#a0e80a{% endif %};

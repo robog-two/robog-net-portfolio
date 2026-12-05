@@ -197,6 +197,14 @@
     &:hover {
       transform: scale(globals.$hover-scale);
     }
+
+    // Touch screens have no hover, so image-zoom.js marks the image nearest
+    // the center of the screen to give the same "tappable" cue
+    @media (hover: none) {
+      &.is-centered {
+        transform: scale(globals.$hover-scale);
+      }
+    }
   }
 
   // Multiple images typed on one markdown line land as sibling <img>s
@@ -352,17 +360,21 @@
   }
 
   .modal-image {
-    max-width: 100%;
-    max-height: 100%;
+    // Percentages don't resolve here (parent height is auto), so use
+    // viewport units to make every image start fitted to the screen.
+    max-width: calc(100vw - 10px);
+    max-height: calc(100vh - 10px);
+    max-height: calc(100dvh - 10px);
     object-fit: contain;
 
     box-shadow: globals.$shadow-modal;
   }
 
   .modal-close {
-    position: absolute;
-    top: calc(-1 * #{globals.$spacing-md});
-    right: calc(-1 * #{globals.$spacing-md});
+    // Pinned to the screen's top-right corner, not the image's
+    position: fixed;
+    top: globals.$spacing-md;
+    right: globals.$spacing-md;
     background: rgba(255, 255, 255, globals.$opacity-backdrop);
     border: none;
     width: 3rem;
