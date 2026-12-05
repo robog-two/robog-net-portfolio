@@ -85,7 +85,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const modalImage = modal.querySelector(".modal-image");
     modalImage.src = img.currentSrc || img.src;
     modalImage.alt = img.alt || "";
-    enablePinchZoom(modalImage, modal.querySelector(".modal-backdrop"), img);
+    const wasDragged = enablePinchZoom(
+      modalImage,
+      modal.querySelector(".modal-backdrop"),
+      img,
+    );
 
     // Add to page
     document.body.appendChild(modal);
@@ -105,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     closeBtn.addEventListener("click", () => modal.close());
     backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop) {
+      if (e.target === backdrop && !wasDragged()) {
         modal.close();
       }
     });
@@ -132,13 +136,24 @@ document.addEventListener("DOMContentLoaded", function () {
     let last = null; // previous gesture state: { dist, mx, my }
     let sharp = false;
     let lastTap = 0;
+    let moved = 0; // distance dragged since pointerdown, to tell drag from click
 
     area.style.touchAction = "none";
     image.style.touchAction = "none";
     image.style.transformOrigin = "center center";
     image.draggable = false;
 
+    // Keep the image from being panned off screen: an axis that overflows the
+    // viewport can only pan within the image's edges; one that fits is centered.
+    function clamp() {
+      const maxX = Math.max(0, (image.offsetWidth * scale - area.clientWidth) / 2);
+      const maxY = Math.max(0, (image.offsetHeight * scale - area.clientHeight) / 2);
+      tx = Math.min(maxX, Math.max(-maxX, tx));
+      ty = Math.min(maxY, Math.max(-maxY, ty));
+    }
+
     function apply() {
+      clamp();
       image.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
       image.style.cursor = "grab";
       if (scale > 1 && !sharp) {
@@ -173,15 +188,18 @@ document.addEventListener("DOMContentLoaded", function () {
       return { mx, my, dist };
     }
 
-    image.addEventListener("pointerdown", (e) => {
-      image.setPointerCapture(e.pointerId);
+    // Listen on the whole backdrop so dragging works anywhere in the modal
+    area.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".modal-close")) return;
+      if (pointers.size === 0) moved = 0;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       last = state();
     });
-    image.addEventListener("pointermove", (e) => {
+    area.addEventListener("pointermove", (e) => {
       if (!pointers.has(e.pointerId)) return;
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const cur = state();
+      if (last) moved += Math.hypot(cur.mx - last.mx, cur.my - last.my);
       if (pointers.size >= 2 && last.dist > 0) {
         zoomAt(scale * (cur.dist / last.dist), cur.mx, cur.my);
         tx += cur.mx - last.mx;
@@ -198,7 +216,7 @@ document.addEventListener("DOMContentLoaded", function () {
       pointers.delete(e.pointerId);
       last = pointers.size ? state() : null;
     }
-    image.addEventListener("pointerup", (e) => {
+    area.addEventListener("pointerup", (e) => {
       endPointer(e);
       if (e.pointerType !== "mouse" && pointers.size === 0) {
         const now = Date.now();
@@ -206,8 +224,8 @@ document.addEventListener("DOMContentLoaded", function () {
         else lastTap = now;
       }
     });
-    image.addEventListener("pointercancel", endPointer);
-    image.addEventListener("dblclick", (e) => toggle(e.clientX, e.clientY));
+    area.addEventListener("pointercancel", endPointer);
+    area.addEventListener("dblclick", (e) => toggle(e.clientX, e.clientY));
 
     function toggle(x, y) {
       zoomAt(scale > 1 ? 1 : 3, x, y);
@@ -241,5 +259,6 @@ document.addEventListener("DOMContentLoaded", function () {
     area.addEventListener("gestureend", (e) => e.preventDefault());
 
     apply();
+    return () => moved > 5;
   }
 });
