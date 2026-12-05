@@ -136,6 +136,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let last = null; // previous gesture state: { dist, mx, my }
     let sharp = false;
     let lastTap = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let moved = 0; // distance dragged since pointerdown, to tell drag from click
 
     area.style.touchAction = "none";
@@ -143,17 +144,26 @@ document.addEventListener("DOMContentLoaded", function () {
     image.style.transformOrigin = "center center";
     image.draggable = false;
 
-    // Keep the image from being panned off screen: an axis that overflows the
-    // viewport can only pan within the image's edges; one that fits is centered.
+    // Limit panning so an image edge can't travel past the screen's center.
+    // Both axes ease toward center together as the scale approaches 1 (full
+    // limit from 2x up), so the final slide back to center is one motion
+    // instead of one axis snapping before the other.
+    function limit(size) {
+      return ((size * scale) / 2) * Math.min(1, scale - 1);
+    }
     function clamp() {
-      const maxX = Math.max(0, (image.offsetWidth * scale - area.clientWidth) / 2);
-      const maxY = Math.max(0, (image.offsetHeight * scale - area.clientHeight) / 2);
+      const maxX = limit(image.offsetWidth);
+      const maxY = limit(image.offsetHeight);
       tx = Math.min(maxX, Math.max(-maxX, tx));
       ty = Math.min(maxY, Math.max(-maxY, ty));
     }
 
     function apply() {
       clamp();
+      // Slide back to center when fully zoomed out; track fingers directly
+      // (no transition) at any other scale.
+      image.style.transition =
+        scale === 1 && !reduceMotion ? "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)" : "none";
       image.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
       image.style.cursor = "grab";
       if (scale > 1 && !sharp) {
