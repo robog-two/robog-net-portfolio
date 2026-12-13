@@ -25,6 +25,16 @@ htmloverride: 'style="background-color: #ffe9dc"'
 </nav>
 
 <main>
+  <a class="drop-banner" href="/blog/christmas-drop?utm_campaign=homepage_banner">
+    <img src="/badges/extra/computereat.svg" alt="" width="40" height="37" />
+    <span>2026 Apps &amp; Games Drop,<br class="wrap-break"> Check 'Em Out</span>
+  </a>
+  <script>
+    // Remove the drop banner from February 1, 2027 onward
+    if (new Date() >= new Date(2027, 1, 1)) {
+      document.querySelector(".drop-banner")?.remove();
+    }
+  </script>
   <section class="bizCard">
     <div id="color-blocks-sketch" style="width: 136px; height: 40px" aria-hidden="true"></div>
     <h1>Sam Knight</h1>

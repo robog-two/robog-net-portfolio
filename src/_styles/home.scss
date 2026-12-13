@@ -269,6 +269,69 @@ html {
   animation-play-state: paused;
 }
 
+// =============================================================================
+// DROP BANNER
+// =============================================================================
+// Floats at the top of the homepage without shifting the centered business card
+
+.drop-banner {
+  position: absolute;
+  top: globals.$spacing-md;
+  left: 50%;
+  z-index: 50;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: globals.$spacing-xs;
+  margin: 0;
+  padding: globals.$spacing-xs globals.$spacing-md;
+  font: bold 1rem globals.$font-stack;
+  color: globals.$primary-text;
+  text-decoration: none;
+  white-space: nowrap;
+  background: globals.$page-background-color;
+  border: globals.$border-width solid globals.$primary-text;
+  transition: transform 0.2s ease-in-out;
+
+  img {
+    display: block;
+    width: 40px;
+    height: auto;
+  }
+
+  // Forced line break after the comma, only used on narrow screens
+  .wrap-break {
+    display: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: translateX(-50%) scale(1.08);
+  }
+
+  // On narrow screens, drop below the top corner triangles, stack the icon above
+  // the text, and keep side gutters so the text can wrap and stay centered
+  @media (max-width: 760px) {
+    top: calc(#{globals.$triangle-size} + #{globals.$spacing-md});
+    left: globals.$spacing-xl;
+    right: globals.$spacing-xl;
+    transform: none;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+
+    .wrap-break {
+      display: inline;
+    }
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.08);
+    }
+  }
+}
+
 // Only visible while it has keyboard focus
 .motion-toggle {
   position: fixed;
