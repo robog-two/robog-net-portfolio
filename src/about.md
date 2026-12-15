@@ -7,6 +7,16 @@ navOverrideLink: /
 navOverrideText: Home
 description: Sam Knight (any/all) is a values-driven programmer and multimedia digital artist studying Computer Science at Ithaca College.
 ---
+<a class="drop-banner" style="text-decoration:none;display: flex; flex-direction: row; line-height: 40px; background-color: white; width: fit-content; margin-left: auto; margin-right: auto; padding: 5px; border: 3px solid black" href="/bloggers?utm_campaign=homepage_banner">
+  <img style="box-shadow: none;  filter: none; display:inline-block;margin: 0px;margin-right: 5px; width:40px !important; height: 37px !important; transition: none;" src="/badges/extra/computereat.svg" alt="" width="40" height="37" />
+  <p style="margin-bottom:0px;line-height: 40px;display:inline-block;text-decoration: none;">Ithaca Bloggers Meetup!</p>
+</a>
+<script>
+  // Remove the drop banner from February 1, 2027 onward
+  if (new Date() >= new Date(2027, 1, 1)) {
+    document.querySelector(".drop-banner")?.remove();
+  }
+</script>
 
 I'm interested in values-driven programming. Currently, I work for a nonprofit that uses software to support local bands and music fans in finding, recommending, and sharing information about local artists and music venues.
 
@@ -30,7 +40,7 @@ My [résumé](/cv/Sam_Knight_Resume_Glanceable_Nov_22_2026.pdf) is available in 
 
 # Contact Information
 
-E-mail: [sknight2@ithaca.edu](mailto:sknight2@ithaca.edu)
+E-mail: [sam@robog.net](mailto:sam@robog.net)
 
 GitHub: [robog-two](https://github.com/robog-two)
 
